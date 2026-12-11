@@ -25,3 +25,9 @@ export interface ChatInputProps {
   disabled?: boolean;
   placeholder?: string;
 }
+
+export interface PageLoaderProps {
+  visible: boolean;
+  text?: string;
+  error?: string;
+}
