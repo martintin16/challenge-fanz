@@ -1,5 +1,12 @@
 <template>
   <div class="flex h-screen bg-gray-950 text-white">
+    <PageLoader
+      :visible="cargandoCuenta || !!errorCuenta"
+      text="Cargando tu cuenta..."
+      :error="errorCuenta"
+      @retry="cargarCuenta"
+    />
+    <div class="contents" :inert="cargandoCuenta || !!errorCuenta">
     <ClientSidebar
       v-model="sidebarOpen"
       title="Cuenta Mock"
@@ -136,6 +143,7 @@
         @send="sendMessage"
       />
     </main>
+    </div>
   </div>
 </template>
 
@@ -169,6 +177,8 @@ const inputText = ref("");
 const messagesContainer = ref<HTMLElement | null>(null);
 const chatInputRef = ref<{ focus: () => void } | null>(null);
 const sidebarOpen = ref(false);
+const cargandoCuenta = ref(true);
+const errorCuenta = ref("");
 
 const suggestions = [
   "¿Cómo creo un evento?",
@@ -293,7 +303,9 @@ const metricas = computed(() => {
     promedio: ticketPromedio.toLocaleString("es-AR"),
   };
 });
-onMounted(async () => {
+const cargarCuenta = async () => {
+  cargandoCuenta.value = true;
+  errorCuenta.value = "";
   try {
     const { cuenta, eventos: eventosDB } = await $fanzlyApi.getCuenta();
     clientName.value = cuenta.nombre;
@@ -307,8 +319,14 @@ onMounted(async () => {
     }));
   } catch {
     console.error("No se pudo cargar la cuenta");
+    errorCuenta.value =
+      "No pudimos cargar los datos de tu cuenta. Revisá tu conexión e intentá de nuevo.";
+  } finally {
+    cargandoCuenta.value = false;
   }
-});
+};
+
+onMounted(cargarCuenta);
 </script>
 
 <style scoped>
